@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UMKM Google Ads Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border-dark: #ccc9bc;
+  --google-blue: #1a73e8;
+  --google-green: #188038;
+  --google-red: #ea4335;
+  --google-yellow: #fbbc04;
+  --accent: #0d47a1;
+  --accent2: #1565c0;
+  --accent-light: #e8f0fe;
+  --text: #1a1a2e;
+  --text-muted: #6b6860;
+  --text-dim: #9b9890;
+  --success: #1e7e34;
+  --warn: #c67c00;
+  --step-active: #0d47a1;
+  --step-done: #188038;
+  --tag-bg: #e8f0fe;
+  --tag-text: #1a56db;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Subtle paper texture */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.018'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── HEADER ─── */
+header {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  position: sticky; top:0; z-index:100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.header-inner {
+  max-width:1100px; margin:0 auto;
+  padding: 0 24px;
+  height: 66px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.logo {
+  display:flex; align-items:center; gap:12px;
+}
+.logo-icon {
+  width:40px; height:40px;
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  border-radius:10px;
+  display:grid; place-items:center;
+  box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+}
+.logo-icon svg { width:22px; height:22px; color:white; }
+.logo-name {
+  font-family:'Syne',sans-serif;
+  font-weight:800; font-size:18px;
+  color: var(--text);
+  letter-spacing:-0.3px;
+}
+.logo-sub { font-size:11px; color:var(--text-muted); font-weight:500; letter-spacing:0.3px; }
+.header-badge {
+  display:flex; align-items:center; gap:8px;
+}
+.g-badge {
+  background: var(--accent-light);
+  border: 1px solid rgba(26,115,232,0.25);
+  color: var(--google-blue);
+  font-size:11px; font-weight:700;
+  padding:4px 12px; border-radius:20px;
+  letter-spacing:0.5px; text-transform:uppercase;
+}
+
+/* ─── STEPPER ─── */
+.stepper-wrap {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.stepper {
+  max-width:1100px; margin:0 auto;
+  display:flex; align-items:center;
+  padding: 16px 0;
+  gap:0;
+}
+.step {
+  display:flex; align-items:center; gap:10px;
+  cursor:default;
+  flex:1;
+}
+.step-num {
+  width:32px; height:32px;
+  border-radius:50%;
+  display:grid; place-items:center;
+  font-weight:700; font-size:13px;
+  border:2px solid var(--border-dark);
+  color: var(--text-muted);
+  background: var(--surface);
+  transition: all 0.3s;
+  flex-shrink:0;
+}
+.step.active .step-num {
+  background: var(--step-active);
+  border-color: var(--step-active);
+  color:white;
+  box-shadow: 0 0 0 4px rgba(13,71,161,0.15);
+}
+.step.done .step-num {
+  background: var(--step-done);
+  border-color: var(--step-done);
+  color:white;
+}
+.step-info { flex:1; }
+.step-label {
+  font-size:11px; font-weight:600;
+  color:var(--text-muted);
+  text-transform:uppercase; letter-spacing:0.8px;
+}
+.step.active .step-label { color:var(--step-active); }
+.step.done .step-label { color:var(--step-done); }
+.step-title { font-size:13px; font-weight:700; color:var(--text); }
+.step.active .step-title { color:var(--step-active); }
+.step-divider {
+  height:2px; flex:0.5;
+  background: var(--border);
+  margin: 0 8px;
+}
+.step-divider.done { background: var(--step-done); }
+
+/* ─── MAIN ─── */
+main {
+  position:relative; z-index:1;
+  max-width:1100px; margin:0 auto;
+  padding: 36px 24px 80px;
+}
+
+/* ─── STEP PANELS ─── */
+.step-panel { display:none; animation: fadeUp 0.35s ease; }
+.step-panel.active { display:block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ─── SECTION TITLE ─── */
+.section-title {
+  font-family:'Syne',sans-serif;
+  font-size:26px; font-weight:800;
+  color:var(--text);
+  letter-spacing:-0.5px;
+  margin-bottom:6px;
+}
+.section-sub {
+  font-size:14px; color:var(--text-muted);
+  margin-bottom:32px; line-height:1.6;
+  font-weight:400;
+}
+
+/* ─── GRID ─── */
+.input-grid {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:16px;
+  margin-bottom:16px;
+}
+.input-grid.cols-1 { grid-template-columns:1fr; }
+.input-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+
+@media(max-width:720px) {
+  .input-grid, .input-grid.cols-3 { grid-template-columns:1fr; }
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.card-head {
+  padding:18px 24px;
+  border-bottom:1px solid var(--border);
+  background: linear-gradient(to right, #f8f9ff, var(--surface));
+  display:flex; align-items:center; gap:12px;
+}
+.card-head-icon {
+  width:36px; height:36px;
+  border-radius:9px;
+  display:grid; place-items:center;
+  flex-shrink:0;
+}
+.card-head-icon svg { width:18px; height:18px; }
+.card-head-text h3 {
+  font-family:'Syne',sans-serif;
+  font-size:15px; font-weight:700;
+  color:var(--text);
+}
+.card-head-text p { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.card-body { padding:24px; }
+
+/* ─── FORM ─── */
+.field { display:flex; flex-direction:column; gap:7px; }
+.field label {
+  font-size:12px; font-weight:700;
+  color:var(--text); text-transform:uppercase; letter-spacing:0.6px;
+}
+.field input, .field textarea, .field select {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius:10px;
+  padding:11px 14px;
+  font-size:14px;
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all 0.2s;
+  outline:none;
+  width:100%;
+  resize:vertical;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--google-blue);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(26,115,232,0.1);
+}
+.field input::placeholder, .field textarea::placeholder { color:var(--text-dim); }
+.field textarea { min-height:90px; line-height:1.6; }
+
+.field-hint {
+  font-size:11px; color:var(--text-dim);
+  margin-top:2px;
+}
+
+/* ─── BUTTON ─── */
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:12px 28px;
+  border-radius:12px;
+  font-size:14px; font-weight:700;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer; border:none;
+  transition:all 0.2s;
+  letter-spacing:0.2px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  color:white;
+  box-shadow: 0 4px 14px rgba(26,115,232,0.35);
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,115,232,0.4); }
+.btn-primary:active { transform:translateY(0); }
+.btn-secondary {
+  background:var(--surface); color:var(--text);
+  border:1.5px solid var(--border-dark);
+}
+.btn-secondary:hover { border-color:var(--google-blue); color:var(--google-blue); background:var(--accent-light); }
+.btn-success {
+  background:linear-gradient(135deg, #188038, #0f5722);
+  color:white;
+  box-shadow:0 4px 14px rgba(24,128,56,0.3);
+}
+.btn-lg { padding:15px 36px; font-size:15px; border-radius:14px; }
+.btn svg { width:17px; height:17px; }
+.btn:disabled { opacity:0.5; cursor:not-allowed; transform:none !important; }
+
+.btn-row {
+  display:flex; align-items:center; gap:12px;
+  margin-top:8px; flex-wrap:wrap;
+}
+
+/* ─── LOADING ─── */
+.loading-box {
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:60px 24px;
+  text-align:center;
+  display:none;
+}
+.loading-box.show { display:block; }
+.spinner {
+  width:48px; height:48px;
+  border:4px solid var(--border);
+  border-top-color: var(--google-blue);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+  margin:0 auto 20px;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-box p { color:var(--text-muted); font-size:14px; font-weight:500; }
+.loading-box .loading-step {
+  font-size:13px; color:var(--text-dim);
+  margin-top:8px; min-height:20px;
+}
+
+/* ─── RESULT PANEL ─── */
+.result-panel { display:none; }
+.result-panel.show { display:block; animation:fadeUp 0.4s ease; }
+
+/* Preview Google Ad */
+.ad-preview {
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.ad-preview-header {
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  background: #f8f9fa;
+  display:flex; align-items:center; gap:10px;
+}
+.ad-label {
+  background:#f8f9fa;
+  border:1px solid #dadce0;
+  border-radius:4px;
+  padding:2px 7px;
+  font-size:11px; font-weight:700;
+  color:#5f6368; letter-spacing:0.3px;
+}
+.ad-preview-url {
+  font-size:13px; color:var(--google-green); font-weight:500;
+  display:flex; align-items:center; gap:6px;
+}
+.ad-preview-body { padding:18px 20px; }
+.ad-headline-preview {
+  font-size:19px; font-weight:500;
+  color: #1a0dab;
+  line-height:1.3;
+  margin-bottom:4px;
+  cursor:pointer;
+}
+.ad-headline-preview:hover { text-decoration:underline; }
+.ad-desc-preview {
+  font-size:13px; color:#4d5156;
+  line-height:1.6;
+}
+
+/* Result sections */
+.result-section { margin-bottom:24px; }
+.result-section-title {
+  font-family:'Syne',sans-serif;
+  font-size:13px; font-weight:700;
+  color:var(--text-muted);
+  text-transform:uppercase; letter-spacing:1px;
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:8px;
+}
+.result-section-title::after {
+  content:''; flex:1; height:1px; background:var(--border);
+}
+
+/* Field items (editable results) */
+.ads-field {
+  background: var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  margin-bottom:8px;
+  overflow:hidden;
+  transition:border-color 0.2s;
+}
+.ads-field:hover { border-color:var(--border-dark); }
+.ads-field-inner {
+  display:flex; align-items:stretch;
+}
+.ads-field-num {
+  min-width:38px;
+  background: var(--surface2);
+  border-right:1px solid var(--border);
+  display:grid; place-items:center;
+  font-size:11px; font-weight:700;
+  color:var(--text-muted);
+  font-variant-numeric:tabular-nums;
+}
+.ads-field-content {
+  flex:1; padding:0;
+}
+.ads-field-content input, .ads-field-content textarea {
+  width:100%; border:none; background:transparent;
+  padding:10px 14px;
+  font-size:13px; font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--text); outline:none; resize:none;
+}
+.ads-field-content textarea { min-height:56px; line-height:1.5; }
+.ads-field-meta {
+  display:flex; align-items:center; gap:8px;
+  padding:5px 10px 6px;
+  border-top:1px solid var(--border);
+}
+.char-count {
+  font-size:10px; font-weight:700;
+  margin-left:auto;
+  padding:2px 8px; border-radius:10px;
+}
+.char-ok { background:#e6f4ea; color:#188038; }
+.char-warn { background:#fef7e0; color:#c67c00; }
+.char-over { background:#fce8e6; color:#c5221f; }
+.field-type-tag {
+  font-size:10px; font-weight:600;
+  color:var(--tag-text); background:var(--tag-bg);
+  padding:2px 8px; border-radius:10px;
+  letter-spacing:0.3px;
+}
+
+/* Keywords */
+.kw-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.kw-item {
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:6px 12px;
+  font-size:13px;
+  display:flex; align-items:center; gap:6px;
+  cursor:pointer; transition:all 0.2s;
+}
+.kw-item:hover { border-color:var(--google-blue); background:var(--accent-light); }
+.kw-item .kw-type {
+  font-size:10px; font-weight:700;
+  padding:1px 6px; border-radius:4px;
+}
+.kw-broad { background:#e8f0fe; color:#1a73e8; }
+.kw-phrase { background:#fef7e0; color:#c67c00; }
+.kw-exact { background:#e6f4ea; color:#188038; }
+
+/* Budget card */
+.budget-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+}
+@media(max-width:600px){ .budget-grid { grid-template-columns:1fr; } }
+.budget-item {
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  text-align:center;
+  transition:border-color 0.2s;
+}
+.budget-item:hover { border-color:var(--google-blue); }
+.budget-item .bv {
+  font-family:'Syne',sans-serif;
+  font-size:22px; font-weight:800;
+  color:var(--text);
+}
+.budget-item .bl { font-size:11px; color:var(--text-muted); font-weight:600; margin-top:4px; text-transform:uppercase; letter-spacing:0.5px; }
+
+/* Copy all btn */
+.copy-all-wrap {
+  background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
+  border:1px solid rgba(26,115,232,0.2);
+  border-radius:14px;
+  padding:20px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:24px; flex-wrap:wrap; gap:16px;
+}
+.copy-all-text h4 {
+  font-family:'Syne',sans-serif;
+  font-size:15px; font-weight:800;
+  color:var(--accent);
+}
+.copy-all-text p { font-size:12px; color:var(--text-muted); margin-top:3px; }
+
+/* Progress indicator inside generate btn */
+.progress-dots span {
+  display:inline-block;
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(255,255,255,0.7);
+  margin:0 2px;
+  animation:blink 1.2s infinite;
+}
+.progress-dots span:nth-child(2) { animation-delay:0.2s; }
+.progress-dots span:nth-child(3) { animation-delay:0.4s; }
+@keyframes blink {
+  0%,80%,100% { opacity:0.3; transform:scale(0.8); }
+  40% { opacity:1; transform:scale(1); }
+}
+
+/* Tabs */
+.tabs { display:flex; gap:4px; margin-bottom:20px; background:var(--surface2); padding:4px; border-radius:12px; width:fit-content; }
+.tab-btn {
+  padding:8px 18px; border-radius:9px;
+  font-size:13px; font-weight:600;
+  border:none; cursor:pointer;
+  background:transparent; color:var(--text-muted);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all 0.2s;
+}
+.tab-btn.active {
+  background:var(--surface);
+  color:var(--google-blue);
+  box-shadow:0 1px 4px rgba(0,0,0,0.1);
+}
+
+.tab-content { display:none; }
+.tab-content.active { display:block; animation:fadeUp 0.25s ease; }
+
+/* Info box */
+.info-box {
+  background:var(--accent-light);
+  border:1px solid rgba(26,115,232,0.2);
+  border-left:4px solid var(--google-blue);
+  border-radius:10px;
+  padding:12px 16px;
+  font-size:13px; color:#1a3a6b;
+  line-height:1.6; margin-bottom:16px;
+}
+.info-box strong { color:var(--accent); }
+
+.warn-box {
+  background:#fef7e0;
+  border:1px solid rgba(251,188,4,0.3);
+  border-left:4px solid var(--google-yellow);
+  border-radius:10px;
+  padding:12px 16px;
+  font-size:13px; color:#5c3c00;
+  line-height:1.6; margin-bottom:16px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border-dark); border-radius:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">UMKM Ads Builder</div>
+        <div class="logo-sub">Google Ads Campaign Generator</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <div class="g-badge">Google Ads Ready</div>
+    </div>
+  </div>
+</header>
+
+<!-- STEPPER -->
+<div class="stepper-wrap">
+  <div class="stepper">
+    <div class="step active" id="s1">
+      <div class="step-num">1</div>
+      <div class="step-info">
+        <div class="step-label">Step 1</div>
+        <div class="step-title">Data Bisnis</div>
+      </div>
+    </div>
+    <div class="step-divider" id="sd1"></div>
+    <div class="step" id="s2">
+      <div class="step-num">2</div>
+      <div class="step-info">
+        <div class="step-label">Step 2</div>
+        <div class="step-title">Generate Iklan</div>
+      </div>
+    </div>
+    <div class="step-divider" id="sd2"></div>
+    <div class="step" id="s3">
+      <div class="step-num">3</div>
+      <div class="step-info">
+        <div class="step-label">Step 3</div>
+        <div class="step-title">Review & Salin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ═══ STEP 1: INPUT ═══ -->
+<div class="step-panel active" id="panel1">
+  <div class="section-title">Masukkan Data Riset Bisnis Anda</div>
+  <p class="section-sub">Gunakan hasil dari UMKM PromptGen (analisis kompetitor, buyer persona, USP, brand voice) untuk mengisi form ini. Semakin lengkap, semakin baik iklannya.</p>
+
+  <!-- Bisnis Dasar -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:#e8f0fe;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      </div>
+      <div class="card-head-text">
+        <h3>Informasi Dasar Bisnis</h3>
+        <p>Isi identitas dan produk bisnis Anda</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="input-grid">
+        <div class="field">
+          <label>Nama Bisnis / Brand</label>
+          <input type="text" id="f_brand" placeholder="Contoh: WarungKopi Pak Harto" />
+        </div>
+        <div class="field">
+          <label>Produk / Jasa Utama</label>
+          <input type="text" id="f_produk" placeholder="Contoh: Kopi Susu Gula Aren" />
+        </div>
+        <div class="field">
+          <label>Kategori Bisnis</label>
+          <select id="f_kategori">
+            <option value="">-- Pilih Kategori --</option>
+            <option>Makanan & Minuman</option>
+            <option>Fashion & Pakaian</option>
+            <option>Kecantikan & Skincare</option>
+            <option>Jasa & Layanan</option>
+            <option>Elektronik & Gadget</option>
+            <option>Kesehatan & Suplemen</option>
+            <option>Pendidikan & Kursus</option>
+            <option>Properti & Rumah</option>
+            <option>Otomotif</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Lokasi Target Iklan</label>
+          <input type="text" id="f_lokasi" placeholder="Contoh: Surabaya, Jawa Timur" />
+        </div>
+        <div class="field">
+          <label>URL Website / Landing Page</label>
+          <input type="text" id="f_url" placeholder="Contoh: warungkopipakharto.com" />
+        </div>
+        <div class="field">
+          <label>Rentang Harga Produk</label>
+          <input type="text" id="f_harga" placeholder="Contoh: Rp 15.000 – Rp 35.000" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USP -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:#fef7e0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c67c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+      </div>
+      <div class="card-head-text">
+        <h3>USP & Keunggulan Produk</h3>
+        <p>Dari hasil analisis USP di UMKM PromptGen</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="input-grid cols-1">
+        <div class="field">
+          <label>Unique Selling Proposition (USP) Utama</label>
+          <textarea id="f_usp" placeholder="Contoh: Kopi susu kami menggunakan gula aren asli Kalimantan, tanpa pengawet, rasa lebih kaya & sehat. Bisa custom manis, tersedia delivery 30 menit."></textarea>
+        </div>
+      </div>
+      <div class="input-grid">
+        <div class="field">
+          <label>Keunggulan #1</label>
+          <input type="text" id="f_k1" placeholder="Contoh: Bahan 100% alami tanpa pengawet" />
+        </div>
+        <div class="field">
+          <label>Keunggulan #2</label>
+          <input type="text" id="f_k2" placeholder="Contoh: Pengiriman 30 menit area Surabaya" />
+        </div>
+        <div class="field">
+          <label>Keunggulan #3</label>
+          <input type="text" id="f_k3" placeholder="Contoh: Harga mulai 15 ribu, promo bundling" />
+        </div>
+        <div class="field">
+          <label>Tagline / Slogan Brand</label>
+          <input type="text" id="f_tagline" placeholder="Contoh: Segarnya Kopi, Enaknya Harga" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buyer Persona -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:#e6f4ea;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#188038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+      <div class="card-head-text">
+        <h3>Target Audiens & Buyer Persona</h3>
+        <p>Dari hasil Buyer Persona di UMKM PromptGen</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="input-grid">
+        <div class="field">
+          <label>Rentang Usia Target</label>
+          <input type="text" id="f_usia" placeholder="Contoh: 18–35 tahun" />
+        </div>
+        <div class="field">
+          <label>Profesi / Pekerjaan</label>
+          <input type="text" id="f_profesi" placeholder="Contoh: Mahasiswa, Karyawan, Freelancer" />
+        </div>
+        <div class="field">
+          <label>Minat & Hobi</label>
+          <input type="text" id="f_minat" placeholder="Contoh: Nongkrong, work from cafe, healthy lifestyle" />
+        </div>
+        <div class="field">
+          <label>Pain Point / Masalah Utama</label>
+          <input type="text" id="f_pain" placeholder="Contoh: Susah cari kopi enak yang harganya pas di kantong" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:4px;">
+        <label>Kata Kunci yang Sering Dicari Target Audiens</label>
+        <input type="text" id="f_kw_seed" placeholder="Contoh: kopi susu murah, kopi enak Surabaya, kopi gula aren delivery" />
+        <div class="field-hint">Pisahkan dengan koma. Ini jadi bahan keyword Google Ads Anda.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tujuan Kampanye -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:#fce8e6;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c5221f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="card-head-text">
+        <h3>Tujuan & Setting Kampanye</h3>
+        <p>Konfigurasi anggaran dan tujuan iklan</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="input-grid cols-3">
+        <div class="field">
+          <label>Tujuan Kampanye</label>
+          <select id="f_goal">
+            <option value="penjualan">Penjualan / Konversi</option>
+            <option value="traffic">Traffic Website</option>
+            <option value="awareness">Brand Awareness</option>
+            <option value="leads">Generate Leads (WA/Form)</option>
+            <option value="toko">Kunjungan ke Toko</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Budget Harian (Rp)</label>
+          <input type="number" id="f_budget" placeholder="Contoh: 50000" />
+        </div>
+        <div class="field">
+          <label>CTA Utama</label>
+          <select id="f_cta">
+            <option>Order Sekarang</option>
+            <option>Hubungi Kami</option>
+            <option>Dapatkan Promo</option>
+            <option>Kunjungi Toko</option>
+            <option>Pelajari Lebih Lanjut</option>
+            <option>Daftar Sekarang</option>
+            <option>Beli Sekarang</option>
+            <option>Cek Harga</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary btn-lg" onclick="startGenerate()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Generate Campaign Google Ads
+    </button>
+  </div>
+</div>
+
+
+<!-- ═══ STEP 2: LOADING ═══ -->
+<div class="step-panel" id="panel2">
+  <div class="loading-box show">
+    <div class="spinner"></div>
+    <p id="loadingMsg">AI sedang membuat campaign Google Ads Anda...</p>
+    <div class="loading-step" id="loadingStep">Menganalisis data bisnis...</div>
+  </div>
+</div>
+
+
+<!-- ═══ STEP 3: RESULT ═══ -->
+<div class="step-panel" id="panel3">
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:8px;">
+    <div>
+      <div class="section-title">Campaign Google Ads Siap! 🎉</div>
+      <p class="section-sub" style="margin-bottom:0">Semua teks sudah sesuai batas karakter Google Ads. Edit jika perlu, lalu salin ke Google Ads.</p>
+    </div>
+    <button class="btn btn-secondary" onclick="resetAll()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+      Mulai Ulang
+    </button>
+  </div>
+
+  <!-- Ad Preview -->
+  <div class="ad-preview" id="previewCard">
+    <div class="ad-preview-header">
+      <div class="ad-label">Iklan</div>
+      <div class="ad-preview-url">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="prev_url">namatoko.com</span>
+      </div>
+    </div>
+    <div class="ad-preview-body">
+      <div class="ad-headline-preview" id="prev_headline">Headline preview...</div>
+      <div class="ad-desc-preview" id="prev_desc">Description preview...</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('headlines')">Headlines (15)</button>
+    <button class="tab-btn" onclick="switchTab('descriptions')">Descriptions (4)</button>
+    <button class="tab-btn" onclick="switchTab('keywords')">Keywords</button>
+    <button class="tab-btn" onclick="switchTab('extensions')">Extensions</button>
+    <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+  </div>
+
+  <!-- TAB: Headlines -->
+  <div class="tab-content active" id="tab_headlines">
+    <div class="info-box">
+      <strong>Aturan Google Ads:</strong> Setiap headline maksimal <strong>30 karakter</strong>. Google akan merotasi dan memilih kombinasi terbaik otomatis. Minimal 3, ideal 15 headline.
+    </div>
+    <div id="headlines_list"></div>
+  </div>
+
+  <!-- TAB: Descriptions -->
+  <div class="tab-content" id="tab_descriptions">
+    <div class="info-box">
+      <strong>Aturan Google Ads:</strong> Setiap description maksimal <strong>90 karakter</strong>. Google menampilkan 2 dari 4 description secara bersamaan. Masukkan informasi paling penting di desc 1 & 2.
+    </div>
+    <div id="descriptions_list"></div>
+  </div>
+
+  <!-- TAB: Keywords -->
+  <div class="tab-content" id="tab_keywords">
+    <div class="info-box">
+      <strong>3 Jenis Match Type:</strong> <span style="background:#e8f0fe;color:#1a73e8;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:700;">Broad</span> = jangkauan luas &nbsp;|&nbsp; <span style="background:#fef7e0;color:#c67c00;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:700;">"Phrase"</span> = frasa spesifik &nbsp;|&nbsp; <span style="background:#e6f4ea;color:#188038;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:700;">[Exact]</span> = persis sama
+    </div>
+    <div class="kw-grid" id="keywords_list"></div>
+    <div style="margin-top:20px;">
+      <div class="result-section-title">Negative Keywords (Kata yang Dihindari)</div>
+      <div class="warn-box">Keyword negatif mencegah iklan muncul pada pencarian yang tidak relevan, sehingga anggaran tidak terbuang sia-sia.</div>
+      <div class="kw-grid" id="neg_keywords_list"></div>
+    </div>
+  </div>
+
+  <!-- TAB: Extensions -->
+  <div class="tab-content" id="tab_extensions">
+    <div class="result-section">
+      <div class="result-section-title">Callout Extensions (Maks. 25 karakter/item)</div>
+      <div class="info-box">Teks pendek yang muncul di bawah iklan, memperkuat poin keunggulan produk Anda.</div>
+      <div id="callouts_list"></div>
+    </div>
+    <div class="result-section">
+      <div class="result-section-title">Sitelink Extensions</div>
+      <div class="info-box">Link tambahan yang mengarahkan ke halaman spesifik di website Anda (menu, promo, kontak, dll).</div>
+      <div id="sitelinks_list"></div>
+    </div>
+  </div>
+
+  <!-- TAB: Settings -->
+  <div class="tab-content" id="tab_settings">
+    <div class="result-section">
+      <div class="result-section-title">Nama & Struktur Campaign</div>
+      <div id="campaign_name_box"></div>
+    </div>
+    <div class="result-section" style="margin-top:24px;">
+      <div class="result-section-title">Rekomendasi Budget & Bidding</div>
+      <div id="budget_box"></div>
+    </div>
+    <div class="result-section" style="margin-top:24px;">
+      <div class="result-section-title">Panduan Pengaturan Tambahan</div>
+      <div id="settings_guide"></div>
+    </div>
+  </div>
+
+  <!-- Copy All -->
+  <div class="copy-all-wrap">
+    <div class="copy-all-text">
+      <h4>📋 Salin Semua ke Clipboard</h4>
+      <p>Salin seluruh data campaign dalam format teks terstruktur, siap dimasukkan ke Google Ads.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="copyAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Salin Semua
+      </button>
+      <button class="btn btn-success" onclick="downloadTxt()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Unduh .txt
+      </button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ─── STATE ───
+let campaignData = null;
+let currentTab = 'headlines';
+
+// ─── STEP CONTROL ───
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('panel'+i).classList.toggle('active', i===n);
+    const s = document.getElementById('s'+i);
+    s.classList.toggle('active', i===n);
+    s.classList.toggle('done', i<n);
+  });
+  [1,2].forEach(i => {
+    const d = document.getElementById('sd'+i);
+    if(d) d.classList.toggle('done', i<n);
+  });
+}
+
+// ─── VALIDATE ───
+function getInputs() {
+  return {
+    brand: document.getElementById('f_brand').value.trim(),
+    produk: document.getElementById('f_produk').value.trim(),
+    kategori: document.getElementById('f_kategori').value,
+    lokasi: document.getElementById('f_lokasi').value.trim(),
+    url: document.getElementById('f_url').value.trim() || 'namatoko.com',
+    harga: document.getElementById('f_harga').value.trim(),
+    usp: document.getElementById('f_usp').value.trim(),
+    k1: document.getElementById('f_k1').value.trim(),
+    k2: document.getElementById('f_k2').value.trim(),
+    k3: document.getElementById('f_k3').value.trim(),
+    tagline: document.getElementById('f_tagline').value.trim(),
+    usia: document.getElementById('f_usia').value.trim(),
+    profesi: document.getElementById('f_profesi').value.trim(),
+    minat: document.getElementById('f_minat').value.trim(),
+    pain: document.getElementById('f_pain').value.trim(),
+    kw_seed: document.getElementById('f_kw_seed').value.trim(),
+    goal: document.getElementById('f_goal').value,
+    budget: document.getElementById('f_budget').value || '50000',
+    cta: document.getElementById('f_cta').value,
+  };
+}
+
+// ─── LOADING MESSAGES ───
+const loadingMsgs = [
+  'Menganalisis USP & keunggulan produk...',
+  'Merancang 15 headline Google Ads...',
+  'Membuat 4 deskripsi iklan...',
+  'Menyusun keyword strategy...',
+  'Menyiapkan callout & sitelink extensions...',
+  'Finalisasi struktur campaign...',
+];
+let loadingTimer;
+function startLoadingAnim() {
+  let i = 0;
+  document.getElementById('loadingStep').textContent = loadingMsgs[0];
+  loadingTimer = setInterval(() => {
+    i = (i+1) % loadingMsgs.length;
+    document.getElementById('loadingStep').textContent = loadingMsgs[i];
+  }, 1800);
+}
+function stopLoadingAnim() { clearInterval(loadingTimer); }
+
+// ─── MAIN GENERATE ───
+async function startGenerate() {
+  const inp = getInputs();
+  if(!inp.brand || !inp.produk) {
+    alert('Harap isi minimal Nama Bisnis dan Produk/Jasa terlebih dahulu.');
+    return;
+  }
+
+  setStep(2);
+  startLoadingAnim();
+
+  const prompt = buildPrompt(inp);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        system:`Kamu adalah pakar Google Ads dan Digital Marketing Indonesia, khusus untuk UMKM. 
+Kamu HARUS mengembalikan HANYA JSON yang valid, tidak ada teks di luar JSON, tidak ada markdown, tidak ada backtick.
+Selalu gunakan bahasa Indonesia yang natural dan persuasif untuk iklan.
+Pastikan semua headline MAKSIMAL 30 karakter (hitung dengan teliti).
+Pastikan semua description MAKSIMAL 90 karakter.
+Pastikan semua callout MAKSIMAL 25 karakter.`,
+        messages:[{ role:'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    let raw = data.content.find(b => b.type === 'text')?.text || '';
+    raw = raw.replace(/```json|```/g,'').trim();
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch(e) {
+      // try to extract JSON
+      const match = raw.match(/\{[\s\S]*\}/);
+      if(match) parsed = JSON.parse(match[0]);
+      else throw new Error('Invalid JSON response');
+    }
+
+    stopLoadingAnim();
+    campaignData = { ...parsed, url: inp.url, brand: inp.brand, budget: inp.budget, goal: inp.goal };
+    renderResults(campaignData);
+    setStep(3);
+
+  } catch(err) {
+    stopLoadingAnim();
+    alert('Gagal generate. Pastikan koneksi internet aktif. Error: ' + err.message);
+    setStep(1);
+  }
+}
+
+// ─── BUILD PROMPT ───
+function buildPrompt(inp) {
+  return `Buatkan campaign Google Ads lengkap untuk bisnis UMKM berikut:
+
+BISNIS: ${inp.brand}
+PRODUK/JASA: ${inp.produk}
+KATEGORI: ${inp.kategori}
+LOKASI TARGET: ${inp.lokasi}
+HARGA: ${inp.harga}
+USP UTAMA: ${inp.usp}
+KEUNGGULAN: 1) ${inp.k1} | 2) ${inp.k2} | 3) ${inp.k3}
+TAGLINE: ${inp.tagline}
+TARGET AUDIENS: Usia ${inp.usia}, Profesi: ${inp.profesi}, Minat: ${inp.minat}
+PAIN POINT: ${inp.pain}
+KATA KUNCI SEED: ${inp.kw_seed}
+TUJUAN KAMPANYE: ${inp.goal}
+CTA: ${inp.cta}
+BUDGET HARIAN: Rp ${Number(inp.budget).toLocaleString('id')}
+
+PENTING - Aturan karakter yang WAJIB dipatuhi:
+- Setiap headline: MAKSIMAL 30 karakter termasuk spasi
+- Setiap description: MAKSIMAL 90 karakter termasuk spasi  
+- Setiap callout: MAKSIMAL 25 karakter termasuk spasi
+
+Kembalikan JSON dengan struktur PERSIS ini:
+{
+  "campaign_name": "nama campaign yang deskriptif",
+  "ad_group_name": "nama ad group",
+  "headlines": [
+    {"text": "headline 1 maks 30 kar", "pin": null},
+    {"text": "headline 2 maks 30 kar", "pin": 1},
+    {"text": "headline 3 maks 30 kar", "pin": 2},
+    ...total 15 headlines
+  ],
+  "descriptions": [
+    {"text": "deskripsi 1 maks 90 karakter berisi manfaat utama", "pin": 1},
+    {"text": "deskripsi 2 maks 90 karakter berisi CTA dan promo", "pin": null},
+    {"text": "deskripsi 3 maks 90 karakter berisi keunggulan", "pin": null},
+    {"text": "deskripsi 4 maks 90 karakter berisi social proof atau lokasi", "pin": null}
+  ],
+  "keywords": [
+    {"text": "kata kunci", "match": "broad"},
+    {"text": "kata kunci spesifik", "match": "phrase"},
+    {"text": "kata kunci eksak", "match": "exact"}
+    ... minimal 15 keywords dengan variasi match type
+  ],
+  "negative_keywords": ["kata1","kata2","kata3",...minimal 8 negative keywords],
+  "callouts": ["callout1","callout2","callout3","callout4","callout5","callout6","callout7","callout8"],
+  "sitelinks": [
+    {"title": "judul sitelink maks 25 kar", "desc1": "deskripsi baris 1 maks 35 kar", "desc2": "deskripsi baris 2 maks 35 kar"},
+    {"title": "...", "desc1": "...", "desc2": "..."},
+    {"title": "...", "desc1": "...", "desc2": "..."},
+    {"title": "...", "desc1": "...", "desc2": "..."}
+  ],
+  "bidding_strategy": "nama strategi bidding yang direkomendasikan",
+  "bidding_reason": "alasan singkat kenapa strategi ini cocok",
+  "daily_budget": ${inp.budget},
+  "recommended_cpc": angka CPC rata-rata dalam rupiah,
+  "estimated_clicks": "estimasi klik/hari",
+  "targeting_tips": ["tip 1","tip 2","tip 3","tip 4"],
+  "schedule_tips": "waktu terbaik menjalankan iklan"
+}`;
+}
+
+// ─── RENDER RESULTS ───
+function renderResults(d) {
+  // Update preview
+  const h3 = d.headlines.slice(0,3).map(h=>h.text).join(' | ');
+  document.getElementById('prev_headline').textContent = h3;
+  document.getElementById('prev_desc').textContent = d.descriptions[0]?.text || '';
+  document.getElementById('prev_url').textContent = d.url || 'namatoko.com';
+
+  // Headlines
+  const hl = document.getElementById('headlines_list');
+  hl.innerHTML = d.headlines.map((h,i) => buildAdsField(h.text, i+1, 30, 'Headline', h.pin ? `Pin ke posisi ${h.pin}` : null, 'headline', i)).join('');
+  addCharCounters('headline');
+
+  // Descriptions
+  const dl = document.getElementById('descriptions_list');
+  dl.innerHTML = d.descriptions.map((dd,i) => buildAdsField(dd.text, i+1, 90, 'Description', dd.pin ? `Pin ke posisi ${dd.pin}` : null, 'desc', i)).join('');
+  addCharCounters('desc');
+
+  // Keywords
+  const kl = document.getElementById('keywords_list');
+  kl.innerHTML = d.keywords.map(k => `
+    <div class="kw-item" onclick="this.classList.toggle('selected')" title="Klik untuk pilih">
+      <span class="kw-type kw-${k.match}">${k.match==='broad'?'Broad':k.match==='phrase'?'"Phrase"':'[Exact]'}</span>
+      <span>${k.text}</span>
+    </div>
+  `).join('');
+
+  const nkl = document.getElementById('neg_keywords_list');
+  nkl.innerHTML = (d.negative_keywords||[]).map(k => `
+    <div class="kw-item" style="background:#fce8e6;border-color:#f4c7c3;">
+      <span style="background:#fce8e6;color:#c5221f;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;">−</span>
+      <span>${k}</span>
+    </div>
+  `).join('');
+
+  // Callouts
+  const cl = document.getElementById('callouts_list');
+  cl.innerHTML = d.callouts.map((c,i) => buildAdsField(c, i+1, 25, 'Callout', null, 'callout', i)).join('');
+  addCharCounters('callout');
+
+  // Sitelinks
+  const sl = document.getElementById('sitelinks_list');
+  sl.innerHTML = (d.sitelinks||[]).map((s,i) => `
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-body" style="padding:16px 20px;">
+        <div class="input-grid cols-1" style="gap:10px;">
+          <div class="field">
+            <label>Judul Sitelink ${i+1} (maks. 25 kar)</label>
+            ${buildInlineField(s.title, 25, 'sititle', i)}
+          </div>
+          <div class="input-grid" style="margin-bottom:0;">
+            <div class="field">
+              <label>Deskripsi Baris 1 (maks. 35 kar)</label>
+              ${buildInlineField(s.desc1, 35, 'sidesc1', i)}
+            </div>
+            <div class="field">
+              <label>Deskripsi Baris 2 (maks. 35 kar)</label>
+              ${buildInlineField(s.desc2, 35, 'sidesc2', i)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Campaign settings
+  document.getElementById('campaign_name_box').innerHTML = `
+    <div class="card">
+      <div class="card-body">
+        <div class="input-grid">
+          <div class="field"><label>Nama Campaign</label><input type="text" value="${escHtml(d.campaign_name)}" oninput="campaignData.campaign_name=this.value" /></div>
+          <div class="field"><label>Nama Ad Group</label><input type="text" value="${escHtml(d.ad_group_name)}" oninput="campaignData.ad_group_name=this.value" /></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const budg = Number(d.daily_budget)||50000;
+  const monthly = budg * 30;
+  document.getElementById('budget_box').innerHTML = `
+    <div class="budget-grid">
+      <div class="budget-item"><div class="bv">${fmtRp(budg)}</div><div class="bl">Budget Harian</div></div>
+      <div class="budget-item"><div class="bv">${fmtRp(monthly)}</div><div class="bl">Estimasi / Bulan</div></div>
+      <div class="budget-item"><div class="bv">${d.estimated_clicks||'–'}</div><div class="bl">Est. Klik / Hari</div></div>
+    </div>
+    <div class="info-box" style="margin-top:16px;">
+      <strong>Strategi Bidding:</strong> ${d.bidding_strategy||'–'}<br>
+      <strong>Alasan:</strong> ${d.bidding_reason||'–'}
+    </div>
+  `;
+
+  document.getElementById('settings_guide').innerHTML = `
+    <div class="card"><div class="card-body">
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">Jadwal Iklan</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.6;">${d.schedule_tips||'–'}</div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px;">Tips Targeting Tambahan</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+          ${(d.targeting_tips||[]).map(t=>`<li style="display:flex;gap:10px;font-size:13px;line-height:1.5;"><span style="color:var(--google-blue);font-weight:700;flex-shrink:0;">→</span>${t}</li>`).join('')}
+        </ul>
+      </div>
+    </div></div>
+  `;
+
+  switchTab('headlines');
+}
+
+function buildAdsField(text, num, maxChar, type, badge, prefix, idx) {
+  const len = text.length;
+  const cc = len <= maxChar ? (len >= maxChar*0.85 ? 'char-warn' : 'char-ok') : 'char-over';
+  return `
+  <div class="ads-field">
+    <div class="ads-field-inner">
+      <div class="ads-field-num">${String(num).padStart(2,'0')}</div>
+      <div class="ads-field-content">
+        <input type="text" value="${escHtml(text)}" maxlength="${maxChar+5}" 
+          id="${prefix}_${idx}" 
+          oninput="updateCharCount('${prefix}_${idx}','${prefix}_cc_${idx}',${maxChar})"
+        />
+        <div class="ads-field-meta">
+          ${badge ? `<span class="field-type-tag">${badge}</span>` : ''}
+          <span class="char-count ${cc}" id="${prefix}_cc_${idx}">${len}/${maxChar}</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildInlineField(text, maxChar, prefix, idx) {
+  const len = (text||'').length;
+  const cc = len <= maxChar ? 'char-ok' : 'char-over';
+  return `
+  <div class="ads-field">
+    <div class="ads-field-inner">
+      <div class="ads-field-content">
+        <input type="text" value="${escHtml(text||'')}" maxlength="${maxChar+5}"
+          id="${prefix}_${idx}"
+          oninput="updateCharCount('${prefix}_${idx}','${prefix}_cc_${idx}',${maxChar})"
+        />
+        <div class="ads-field-meta">
+          <span class="char-count ${cc}" id="${prefix}_cc_${idx}">${len}/${maxChar}</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function addCharCounters(prefix) {
+  // Already handled via oninput
+}
+
+function updateCharCount(inputId, countId, max) {
+  const el = document.getElementById(inputId);
+  const cc = document.getElementById(countId);
+  if(!el || !cc) return;
+  const len = el.value.length;
+  cc.textContent = `${len}/${max}`;
+  cc.className = 'char-count ' + (len > max ? 'char-over' : len >= max*0.85 ? 'char-warn' : 'char-ok');
+
+  // Update preview
+  if(inputId.startsWith('headline_') || inputId.startsWith('desc_')) {
+    updatePreview();
+  }
+}
+
+function updatePreview() {
+  const h = [];
+  for(let i=0;i<3;i++) {
+    const el = document.getElementById(`headline_${i}`);
+    if(el) h.push(el.value);
+  }
+  const d0 = document.getElementById('desc_0');
+  if(h.length) document.getElementById('prev_headline').textContent = h.join(' | ');
+  if(d0) document.getElementById('prev_desc').textContent = d0.value;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const tabs = ['headlines','descriptions','keywords','extensions','settings'];
+    b.classList.toggle('active', tabs[i]===tab);
+  });
+  document.querySelectorAll('.tab-content').forEach(t => {
+    t.classList.toggle('active', t.id === 'tab_'+tab);
+  });
+}
+
+// ─── HELPERS ───
+function fmtRp(n) {
+  return 'Rp'+Number(n).toLocaleString('id');
+}
+function escHtml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── COPY ALL ───
+function copyAll() {
+  const lines = [];
+  if(!campaignData) return;
+
+  lines.push('=== GOOGLE ADS CAMPAIGN ===');
+  lines.push(`Campaign: ${campaignData.campaign_name}`);
+  lines.push(`Ad Group: ${campaignData.ad_group_name}`);
+  lines.push('');
+
+  lines.push('--- HEADLINES (30 karakter maks) ---');
+  campaignData.headlines.forEach((h,i) => {
+    const el = document.getElementById(`headline_${i}`);
+    lines.push(`${i+1}. ${el ? el.value : h.text}`);
+  });
+  lines.push('');
+
+  lines.push('--- DESCRIPTIONS (90 karakter maks) ---');
+  campaignData.descriptions.forEach((d,i) => {
+    const el = document.getElementById(`desc_${i}`);
+    lines.push(`${i+1}. ${el ? el.value : d.text}`);
+  });
+  lines.push('');
+
+  lines.push('--- KEYWORDS ---');
+  campaignData.keywords.forEach(k => {
+    const fmt = k.match==='phrase' ? `"${k.text}"` : k.match==='exact' ? `[${k.text}]` : k.text;
+    lines.push(fmt);
+  });
+  lines.push('');
+
+  lines.push('--- NEGATIVE KEYWORDS ---');
+  (campaignData.negative_keywords||[]).forEach(k => lines.push(`-${k}`));
+  lines.push('');
+
+  lines.push('--- CALLOUT EXTENSIONS ---');
+  campaignData.callouts.forEach((c,i) => {
+    const el = document.getElementById(`callout_${i}`);
+    lines.push(`• ${el ? el.value : c}`);
+  });
+  lines.push('');
+
+  lines.push('--- SITELINKS ---');
+  (campaignData.sitelinks||[]).forEach((s,i) => {
+    const t = document.getElementById(`sititle_${i}`);
+    const d1 = document.getElementById(`sidesc1_${i}`);
+    const d2 = document.getElementById(`sidesc2_${i}`);
+    lines.push(`Sitelink ${i+1}: ${t?t.value:s.title} | ${d1?d1.value:s.desc1} | ${d2?d2.value:s.desc2}`);
+  });
+  lines.push('');
+
+  lines.push('--- SETTING ---');
+  lines.push(`Bidding: ${campaignData.bidding_strategy}`);
+  lines.push(`Budget Harian: ${fmtRp(campaignData.daily_budget)}`);
+
+  const text = lines.join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert('✅ Semua data campaign berhasil disalin ke clipboard!');
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    alert('✅ Disalin!');
+  });
+}
+
+function downloadTxt() {
+  const lines = [];
+  if(!campaignData) return;
+  lines.push('GOOGLE ADS CAMPAIGN - GENERATED BY UMKM ADS BUILDER');
+  lines.push('='.repeat(60));
+  lines.push(`Campaign: ${campaignData.campaign_name}`);
+  lines.push(`Ad Group: ${campaignData.ad_group_name}`);
+  lines.push(`Brand: ${campaignData.brand}`);
+  lines.push('');
+  lines.push('HEADLINES (max 30 karakter):');
+  campaignData.headlines.forEach((h,i) => {
+    const el = document.getElementById(`headline_${i}`);
+    lines.push(`  ${i+1}. ${el ? el.value : h.text}`);
+  });
+  lines.push('');
+  lines.push('DESCRIPTIONS (max 90 karakter):');
+  campaignData.descriptions.forEach((d,i) => {
+    const el = document.getElementById(`desc_${i}`);
+    lines.push(`  ${i+1}. ${el ? el.value : d.text}`);
+  });
+  lines.push('');
+  lines.push('KEYWORDS:');
+  campaignData.keywords.forEach(k => {
+    const fmt = k.match==='phrase' ? `"${k.text}"` : k.match==='exact' ? `[${k.text}]` : k.text;
+    lines.push(`  ${fmt} (${k.match})`);
+  });
+  lines.push('');
+  lines.push('NEGATIVE KEYWORDS:');
+  (campaignData.negative_keywords||[]).forEach(k => lines.push(`  -${k}`));
+  lines.push('');
+  lines.push('CALLOUTS:');
+  campaignData.callouts.forEach((c,i) => {
+    const el = document.getElementById(`callout_${i}`);
+    lines.push(`  • ${el ? el.value : c}`);
+  });
+  lines.push('');
+  lines.push('SITELINKS:');
+  (campaignData.sitelinks||[]).forEach((s,i) => {
+    const t = document.getElementById(`sititle_${i}`);
+    const d1 = document.getElementById(`sidesc1_${i}`);
+    const d2 = document.getElementById(`sidesc2_${i}`);
+    lines.push(`  ${i+1}. ${t?t.value:s.title}`);
+    lines.push(`     ${d1?d1.value:s.desc1}`);
+    lines.push(`     ${d2?d2.value:s.desc2}`);
+  });
+  lines.push('');
+  lines.push('SETTINGS:');
+  lines.push(`  Bidding: ${campaignData.bidding_strategy}`);
+  lines.push(`  Budget Harian: ${fmtRp(campaignData.daily_budget)}`);
+  lines.push(`  Estimasi Klik/Hari: ${campaignData.estimated_clicks}`);
+  lines.push('');
+  lines.push('Jadwal: ' + (campaignData.schedule_tips||'–'));
+
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `google-ads-${(campaignData.brand||'campaign').replace(/\s+/g,'-').toLowerCase()}.txt`;
+  a.click();
+}
+
+function resetAll() {
+  if(!confirm('Mulai ulang? Data yang sudah digenerate akan hilang.')) return;
+  campaignData = null;
+  setStep(1);
+  document.querySelectorAll('input[type=text], input[type=number], textarea').forEach(el => el.value='');
+  document.getElementById('f_kategori').selectedIndex=0;
+  document.getElementById('f_goal').selectedIndex=0;
+  document.getElementById('f_cta').selectedIndex=0;
+}
+</script>
+</body>
+</html>
